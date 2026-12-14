@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>{{ t.title }}</h1>
+  <a class="btn" href="{{ url_for('new_row', name=t.name) }}">+ Добавить</a>
+</div>
+<div class="tablewrap">
+{% if rows %}
+<table>
+  <tr>
+    {% for c in show %}<th>{{ c.label }}</th>{% endfor %}
+    <th></th>
+  </tr>
+  {% for cells, pk in rows %}
+  <tr>
+    {% for v in cells %}<td>{{ v | fmt }}</td>{% endfor %}
+    <td class="actions">
+      <a class="btn light small" href="{{ url_for('edit_row', name=t.name, **pk) }}">Изменить</a>
+      <form method="post" action="{{ url_for('delete_row', name=t.name) }}"
+            onsubmit="return confirm('Удалить запись?');">
+        {% for k, v in pk.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+        <button class="btn danger small" type="submit">Удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+  <div class="empty">В таблице пока нет записей.</div>
+{% endif %}
+</div>
+{% endblock %}

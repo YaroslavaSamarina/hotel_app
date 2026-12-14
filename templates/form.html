@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<h1>{{ t.title }}: {{ 'новая запись' if mode == 'new' else 'изменение записи' }}</h1>
+<form class="edit" method="post"
+      action="{{ url_for('new_row', name=t.name) if mode == 'new' else url_for('edit_row', name=t.name) }}">
+  {% for k, v in old_pk.items() %}<input type="hidden" name="old_{{ k }}" value="{{ v }}">{% endfor %}
+  {% for f in fields %}
+  <div class="field">
+    <label for="{{ f.name }}">{{ f.label }}{% if not f.null %} *{% endif %}</label>
+    {% if f.options is defined %}
+      <select id="{{ f.name }}" name="{{ f.name }}" {% if not f.null %}required{% endif %}>
+        <option value="">— выберите —</option>
+        {% for val, text in f.options %}
+          <option value="{{ val }}" {{ 'selected' if values[f.name] == val }}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    {% elif f.kind == 'date' %}
+      <input type="date" id="{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" {% if not f.null %}required{% endif %}>
+    {% elif f.kind == 'datetime' %}
+      <input type="datetime-local" step="1" id="{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" {% if not f.null %}required{% endif %}>
+    {% elif f.kind == 'int' %}
+      <input type="number" step="1" id="{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" {% if not f.null %}required{% endif %}>
+    {% elif f.kind == 'money' %}
+      <input type="number" step="0.01" id="{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" {% if not f.null %}required{% endif %}>
+    {% else %}
+      <input type="text" id="{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" {% if not f.null %}required{% endif %}>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn" type="submit">Сохранить</button>
+  <a class="btn light" href="{{ url_for('list_rows', name=t.name) }}">Отмена</a>
+</form>
+{% endblock %}

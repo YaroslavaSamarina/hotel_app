@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Гостиница — главная{% endblock %}
+{% block content %}
+<h1>Учёт работы гостиницы</h1>
+<p>Выберите таблицу. В каждой можно посмотреть список, добавить, изменить и удалить запись.</p>
+<div class="cards">
+  {% for t, n in items %}
+    <a class="card" href="{{ url_for('list_rows', name=t.name) }}">
+      <b>{{ t.title }}</b>
+      <span>записей: {{ n }}</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}
